@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+license = {text = "Apache-2.0"}
+name = "verodepth"
+version = "1.0.0"
+description = "VeroDepth: radar-camera metric depth estimation by multi-scale belief verification"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = ["torch>=2.4", "torchvision>=0.19", "numpy", "Pillow", "PyYAML"]
+
+[project.optional-dependencies]
+nuscenes = ["nuscenes-devkit"]
+
+[tool.setuptools.packages.find]
+include = ["verodepth*"]

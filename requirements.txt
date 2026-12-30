@@ -1,0 +1,8 @@
+# PyTorch with CUDA: install the build matching your driver from https://pytorch.org (tested: torch 2.7.1+cu128)
+torch>=2.4
+torchvision>=0.19
+numpy
+Pillow
+PyYAML
+# only for scripts/prepare_nuscenes.py
+nuscenes-devkit

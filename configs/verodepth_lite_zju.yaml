@@ -1,0 +1,40 @@
+# VeroDepth-Lite on ZJU-4DRadarCam test (rows 240:540 of 720x1280, projected 4D radar, single-scan LiDAR GT)
+model:
+  name: verodepth_lite
+  params:
+    min_depth: 0.5                # m; depth range of the belief bins and of the output
+    max_depth: 120.0
+    depth_bins: 128               # log-spaced camera-Z bins of the depth belief
+    decoder_channels: [256, 256, 160, 128]   # strides 32, 16, 8, 4
+    axial_heads: 4
+    context_channels: 256         # global context transformer at stride 32
+    context_heads: 8
+    context_ffn_channels: 512
+    context_layers: 2
+    radar_channels: 128           # radar return tokens
+    radar_heads: 4
+    radar_ffn_channels: 256
+    radar_layers: 1
+    grid_channels: 64             # depth-column grid of belief verification (strides 16 and 8)
+    query_channels: 16            # pixel-specific query / grid key width
+    elevation_knots: 21
+    elevation_range: [-8.0, 6.0]  # m, camera-frame vertical coordinate
+    ray_periods: [2, 4, 8, 16, 32, 64, 128, 256]
+    reference_focal: 1266.0       # px
+    residual_hidden_channels: 64  # 1/4-scale readout + convex upsampling
+    mask_hidden_channels: 128
+    upsample_factor: 4
+
+dataset:
+  name: zju
+  split: test
+  root: ${ZJU4DRC_ROOT}               # released data/ folder (image/, radar_png/, gt/, test.txt)
+  crop_rows: [240, 540]
+  max_points: 512
+
+eval:
+  weights: verodepth_weights/verodepth_lite_zju.pth
+  batch_size: 16
+  num_workers: 4
+  precision: bf16                     # bf16 autocast on CUDA (fp32 on CPU)
+  caps: [50, 70, 80]                  # m
