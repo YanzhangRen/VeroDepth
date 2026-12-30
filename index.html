@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VeroDepth: Multi-Scale Belief Verification for Radar–Camera Depth Estimation</title>
+<meta name="description" content="One image, one radar scan, dense metric 3D. VeroDepth cuts depth error by 32.9% against SemoDepth on nuScenes and has lower MAE than every compared method in all nine benchmark settings.">
+<link rel="canonical" href="https://yanzhangren.github.io/VeroDepth/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="VeroDepth: From Feature Fusion to Multi-Scale Belief Verification for Radar–Camera Depth Estimation">
+<meta property="og:description" content="One image. One radar scan. Dense metric 3D. 32.9% less error than SemoDepth on nuScenes, lowest MAE among the compared methods in 9 of 9 benchmark settings.">
+<meta property="og:url" content="https://yanzhangren.github.io/VeroDepth/">
+<meta property="og:image" content="https://yanzhangren.github.io/VeroDepth/static/images/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="citation_title" content="VeroDepth: From Feature Fusion to Multi-Scale Belief Verification for Radar–Camera Depth Estimation">
+<meta name="citation_author" content="Ren, Yanzhang">
+<meta name="citation_author" content="Ohtsuki, Tomoaki">
+<meta name="citation_publication_date" content="2026/12/28">
+<meta name="citation_arxiv_id" content="2612.45033">
+<meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.45033">
+<link rel="icon" href="static/images/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="static/fonts/source-sans-3-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="static/fonts/stix-two-text-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="static/css/style.css">
+<script src="static/js/data.js" defer></script>
+<script src="static/js/scene3d.js" defer></script>
+<script src="static/js/main.js" defer></script>
+</head>
+<body>
+<nav class="topbar" id="nav" aria-label="Sections"><a class="brand" href="#top">VeroDepth</a><a href="#compare">Compare</a><a href="#measure">3D</a><a href="#method">Method</a><a href="#results">Results</a><a href="#video">Video</a><a href="#bibtex">Cite</a><a class="cta" href="https://github.com/YanzhangRen/VeroDepth"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Code</a></nav>
+
+<header class="hero night" id="top">
+  <canvas id="hero-gl" role="img" aria-label="Street scene in 3D, rendered from the depth that VeroDepth predicts for one image and one radar scan"></canvas>
+  <div class="hero-title wrap">
+    <h1><span class="name">VeroDepth</span><span class="rest">From Feature Fusion to <span class="nb">Multi-Scale</span> Belief Verification for Radar–Camera Depth Estimation</span></h1>
+    <p class="authors"><span>Yanzhang Ren</span><span>Tomoaki Ohtsuki<sup title="Corresponding author">*</sup></span></p>
+    <p class="affil">Keio University <span class="corr">* Corresponding author</span></p>
+  <nav class="links" aria-label="Paper resources">
+    <a href="https://arxiv.org/abs/2612.45033"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.8423 0a1.0037 1.0037 0 0 0-.922.6078c-.1536.3687-.0438.6275.2938 1.1113l6.9185 8.3597-1.0223 1.1058a1.0393 1.0393 0 0 0 .003 1.4229l1.2292 1.3135-5.4391 6.4444c-.2803.299-.4538.823-.2971 1.1986a1.0253 1.0253 0 0 0 .9585.635.9133.9133 0 0 0 .6891-.3405l5.783-6.126 7.4902 8.0051a.8527.8527 0 0 0 .6835.2597.9575.9575 0 0 0 .8777-.6138c.1577-.377-.017-.7502-.306-1.1407l-7.0518-8.3418 1.0632-1.13a.9626.9626 0 0 0 .0089-1.3165L4.6336.4639s-.3733-.4535-.768-.463zm0 .272h.0166c.2179.0052.4874.2715.5644.3639l.005.006.0052.0055 10.169 10.9905a.6915.6915 0 0 1-.0072.945l-1.0666 1.133-1.4982-1.7724-8.5994-10.39c-.3286-.472-.352-.6183-.2592-.841a.7307.7307 0 0 1 .6704-.4401Zm14.341 1.5701a.877.877 0 0 0-.6554.2418l-5.6962 6.1584 1.6944 1.8319 5.3089-6.5138c.3251-.4335.479-.6603.3247-1.0292a1.1205 1.1205 0 0 0-.9763-.689zm-7.6557 12.2823 1.3186 1.4135-5.7864 6.1295a.6494.6494 0 0 1-.4959.26.7516.7516 0 0 1-.706-.4669c-.1119-.2682.0359-.6864.2442-.9083l.0051-.0055.0047-.0055z"/></svg>arXiv</a>
+    <a href="https://github.com/YanzhangRen/VeroDepth"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Code</a>
+    <a href="#video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>Video</a>
+    <a href="https://drive.google.com/file/d/1GNpuaSLVOGIpXgkIQqMvFw9YWBvZOYf_/view?usp=drive_link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.01 1.485c-2.082 0-3.754.02-3.743.047.01.02 1.708 3.001 3.774 6.62l3.76 6.574h3.76c2.081 0 3.753-.02 3.742-.047-.005-.02-1.708-3.001-3.775-6.62l-3.76-6.574zm-4.76 1.73a789.828 789.861 0 0 0-3.63 6.319L0 15.868l1.89 3.298 1.885 3.297 3.62-6.335 3.618-6.33-1.88-3.287C8.1 4.704 7.255 3.22 7.25 3.214zm2.259 12.653-.203.348c-.114.198-.96 1.672-1.88 3.287a423.93 423.948 0 0 1-1.698 2.97c-.01.026 3.24.042 7.222.042h7.244l1.796-3.157c.992-1.734 1.85-3.23 1.906-3.323l.104-.167h-7.249z"/></svg>Weights</a>
+    <a href="#bibtex"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v7.5C11 16 9 18.6 5.6 19.6L4.8 17.700c2-.8 3.100-2.200 3.200-4.200H4V5zm9.500 0h7v7.500c0 3.500-2 6.100-5.400 7.100l-.8-1.900c2-.8 3.100-2.200 3.200-4.200h-4V5z"/></svg>BibTeX</a>
+  </nav>
+  </div>
+  <i class="ring" data-r="10">10 m</i><i class="ring" data-r="20">20 m</i><i class="ring" data-r="30">30 m</i>
+  <div class="hero-base wrap">
+    <p class="hook">One image. One radar scan.<br><b>Dense metric 3D.</b></p>
+    <div class="hero-ui"><div class="reel" id="hero-scenes" role="group" aria-label="Choose a scene"></div><p>Rendered live in your browser from VeroDepth’s prediction. Drag to look around.</p></div>
+  </div>
+</header>
+
+<main>
+<section class="night flush" id="numbers" aria-label="Key results"><div class="wrap nums">
+  <div><b>−32.9%</b><p>depth error on nuScenes, against SemoDepth (NeurIPS 2026), the baseline with the lowest MAE</p></div>
+  <div><b>9 / 9</b><p>benchmark settings with the lowest MAE among the compared methods: three datasets, three ranges</p></div>
+  <div><b>−36.7%</b><p>depth error at night on nuScenes at 80&nbsp;m, against SemoDepth</p></div>
+  <div><b>89 FPS</b><p>VeroDepth-Lite on <span class="nb">ZJU-4DRadarCam</span>: one RTX 4090, 31M parameters, no depth foundation model</p></div>
+</div></section>
+
+<section class="night" id="idea"><div class="wrap">
+  <p class="statement">Radar knows <em>how far</em>. It does not know <em>which pixel</em>.</p>
+  <p class="lede">A return can measure the distance to a car and still land on the building above its roof. Fusion networks leave that conflict buried in their features. VeroDepth settles it in the open: every pixel keeps a distribution over 128 candidate depths, its <i>belief</i>, and verifies it against the radar at two scales.</p>
+</div></section>
+
+<section class="night" id="compare"><div class="wrap">
+  <h2>Brighter means wrong.</h2>
+  <p class="lede">Every dot is a LiDAR point, lit by how far the prediction misses it. SemoDepth glows. VeroDepth stays dark. Drag the divider.</p>
+  <div class="cmp-stage" id="err-stage"></div>
+  <div class="cmp-foot"><div class="thumbs" id="err-thumbs" role="group" aria-label="Choose a nuScenes frame"></div>
+    <div class="bar" role="img" aria-label="Color scale: error from 0 to 5 meters or more"><i class="ramp inferno"></i><div class="ticks"><i style="left:0">0</i><i style="left:40%">2</i><i style="left:80%">4</i><i style="left:100%">5+ m</i></div></div></div>
+  <p class="read" id="err-note" aria-live="polite"></p>
+  <div class="wins"><p>Not just these selected frames. Across all 12,213 evaluation frames, VeroDepth has the lower error on</p><ul><li><b>93.5%</b> <i>of</i> nuScenes</li><li><b>91.1%</b> <i>of</i> <span class="nb">ZJU-4DRadarCam</span></li><li><b>77.2%</b> <i>of</i> <span class="nb">View-of-Delft</span></li></ul></div>
+</div></section>
+
+<section class="night" id="flat"><div class="wrap">
+  <h2>Flat walls. Clean edges.</h2>
+  <p class="lede">Same photo, same radar scan. In these four test frames, SemoDepth melts surfaces into patches. VeroDepth keeps them flat, with crisp edges.</p>
+  <div class="photo" id="flat-photo"></div>
+  <div class="cmp-stage strip2" id="flat-stage"></div>
+  <div class="cmp-foot"><div class="thumbs flat" id="flat-thumbs" role="group" aria-label="Choose a ZJU-4DRadarCam frame"></div>
+    <div class="bar" role="img" aria-label="Color scale: depth from 3 to 100 meters, logarithmic"><i class="ramp magma"></i><div class="ticks"><i style="left:0">3</i><i style="left:34.3%">10</i><i style="left:65.7%">30</i><i style="left:100%">100 m</i></div></div></div>
+  <p class="read" id="flat-note" aria-live="polite"></p>
+</div></section>
+
+<section class="night" id="motion"><div class="wrap">
+  <h2>Every frame from scratch.</h2>
+  <p class="lede">No history, no smoothing, no video model. Each frame is predicted from its own image and its own radar scan, on a test sequence the network never trained on. Shown at twice the recorded speed.</p>
+  <div class="clip"><video id="clip" muted loop playsinline preload="none" poster="static/video/forest-walk.webp" aria-label="A forest path rebuilt in 3D frame by frame, with the camera image, radar returns and predicted depth below"></video><button type="button" class="ghostbtn" id="clip-play">Pause</button></div>
+</div></section>
+
+<section class="night last" id="measure"><div class="wrap">
+  <h2>Real meters. Go measure them.</h2>
+  <p class="lede">Pick two points in the scene. The distance comes from the predicted depth alone. In the examples below the scene, LiDAR measured the same two points.</p>
+  <div class="pc" id="pc">
+    <div class="controls">
+      <div class="seg" id="pc-sets" role="group" aria-label="Scene"></div>
+      <div class="seg" role="group" aria-label="View options"><button type="button" id="pc-radar" aria-pressed="false">Radar returns</button><button type="button" id="pc-depth" aria-pressed="false">Color by depth</button><button type="button" id="pc-reset">Reset view</button></div>
+    </div>
+    <div class="pc-stage"><canvas id="pc-canvas" tabindex="0" role="application" aria-label="Interactive 3D scene. Pick two points to measure between them. Arrow keys rotate, plus and minus zoom."></canvas><svg id="pc-over" aria-hidden="true"></svg><p class="tape" id="pc-tape" hidden></p><p class="tape range" id="pc-range" hidden></p><p id="pc-msg">Loading the scene…</p></div>
+    <div class="controls under"><p class="read" id="pc-read" aria-live="polite"></p><div class="seg" id="pc-presets" role="group" aria-label="Example measurements"></div></div>
+  </div>
+</div></section>
+
+<section class="wrap" id="abstract">
+  <h2>Abstract</h2>
+  <p>A radar return can give an accurate distance to a vehicle yet project onto the background above its roof. A depth model must then decide which pixels adopt the measured depth and which keep a more distant alternative. Fusing radar into image features leaves this decision implicit, and accuracy alone does not reveal whether the model makes it. We test this by shuffling the measured ranges among the returns of a scan. The error of SemoDepth, a recent state-of-the-art model, changes by less than 0.1%. We propose VeroDepth, in which each pixel maintains a distribution over candidate depths, its belief, and radar evidence revises this distribution directly, a step we call verification. Pixels in the same image column can respond differently to the same return, and the belief passes to finer scales, where image detail separates surfaces within a coarse cell. VeroDepth depends on where each range was measured: the same shuffle raises its mean absolute error (MAE) by 7.2–18.5%. Relative to a matched camera-only model, VeroDepth lowers MAE at 80&nbsp;m by 4.0–9.9% on nuScenes, <span class="nb">ZJU-4DRadarCam</span> and <span class="nb">View-of-Delft</span>, whereas adding the same scans to the decoder as rasters changes it by less than 1%. Among the compared methods, none of which takes monocular depth predictions as input, VeroDepth and the compact VeroDepth-Lite have the lowest MAE on all three datasets. On nuScenes at 80&nbsp;m, VeroDepth lowers MAE by 32.9% relative to SemoDepth. Lite runs 1.8–3.2 times as fast as the full model with less than 1.6% change in MAE at 80&nbsp;m.</p>
+</section>
+
+<section class="wrap" id="method">
+  <h2>Predict. Verify. Refine.</h2>
+  <ol class="steps">
+    <li><b>Predict</b> An image encoder and decoder give every pixel a belief: a distribution over 128 candidate depths from 0.5 to 120&nbsp;m.</li>
+    <li><b>Verify</b> Visual support and radar returns meet on a depth–column grid. Each pixel queries its column with its own features and gets its own correction.</li>
+    <li><b>Refine</b> The whole distribution moves on to finer scales, not a point estimate. Sharper image features refine it before each verification, so pixels on both sides of an edge can still change their minds.</li>
+  </ol>
+  <figure class="wide"><a class="scroll" href="static/images/method/overview.svg" aria-label="Open the architecture figure at full size"><img src="static/images/method/overview.webp" width="2800" height="1344" loading="lazy" alt="VeroDepth architecture: image features and shared radar tokens enter two verifiers at strides 16 and 8, which sharpen the depth beliefs of two example pixels before the readout. Below, the verification step, in which each pixel queries its column of the grid, and an example in which two pixels of one column receive opposite updates."></a>
+  <figcaption>(a) Curves show the beliefs at the background (A) and the car (B) over 2–60&nbsp;m on a log scale, each scaled to its peak. Before each verification, image features refine the belief. VeroDepth-Lite changes only the final prediction. (b) Each pixel queries the candidate depths in its column. (c) The same radar evidence favors the background at A and the car at B. Select the figure to enlarge it.</figcaption></figure>
+</section>
+
+<section class="wrap" id="belief">
+  <h2>Ask any pixel.</h2>
+  <p class="lede">One radar return says 6.2&nbsp;m. The car takes it. The building in the same column turns it down. Click anywhere to see what the released model believed before and after verification.</p>
+  <div class="xp" id="xp">
+    <div class="controls">
+      <div class="seg" id="xp-presets" role="group" aria-label="Example pixels"><button type="button" data-p="A" aria-pressed="true">A · Building</button><button type="button" data-p="B" aria-pressed="false">B · Car</button></div>
+      <div class="seg" id="xp-stride" role="group" aria-label="Verification stage"><button type="button" data-s="16" aria-pressed="false">Stride 16</button><button type="button" data-s="8" aria-pressed="true">Stride 8</button></div>
+    </div>
+    <div class="strip xp-stage" id="xp-stage" tabindex="0" role="application" aria-label="Test frame. Click a pixel, or use the arrow keys, to choose where the belief is read." aria-describedby="xp-read"><div class="pan">
+      <img src="static/images/hero/zju_01664-rgb.webp" width="1280" height="300" loading="lazy" alt="Campus road with parked cars, a scooter rider and a brick building behind trees">
+      <svg id="xp-over" viewBox="0 0 1280 300" aria-hidden="true"></svg>
+    </div></div>
+    <div class="xp-panels">
+      <figure><h3>Column, before</h3><canvas id="xp-before" role="img" aria-label="Belief of every row in the selected column before verification"></canvas></figure>
+      <figure><h3>Column, after</h3><canvas id="xp-after" role="img" aria-label="Belief of every row in the selected column after verification"></canvas></figure>
+      <figure><h3>Selected pixel</h3><canvas id="xp-curve" role="img" aria-label="Depth distribution of the selected pixel before and after verification"></canvas></figure>
+    </div>
+    <div class="legend"><span><i class="k ln dash"></i>Before</span><span><i class="k ln gold"></i>After</span><span><i class="k ln red"></i>Radar returns in this column</span><span><i class="k dot"></i>LiDAR reference</span></div>
+    <p class="sub">The two column views show every image row from top to bottom; darker gold means higher probability. The outlined row is the selected pixel.</p>
+    <p class="read" id="xp-read" aria-live="polite">Loading the belief of this frame…</p>
+  </div>
+</section>
+
+<section class="wrap" id="radar">
+  <h2>Same radar scan. Put to better use.</h2>
+  <p class="lede">Add the scan to the decoder as an image and a strong camera model barely notices: its error changes by less than 1%. Verify beliefs against the same scan and the error drops by 4.0–9.9%. VeroDepth depends on where each range was measured: shuffle the ranges inside a scan and its error jumps by 7.2–18.5%, while SemoDepth’s moves by less than 0.1%.</p>
+  <div class="charts two">
+    <figure class="chart"><h3>What the radar adds to the same camera model</h3><p class="sub">Change in MAE at 80 m from the camera-only model. Further left is better.</p><div class="legend" data-legend="fusion"></div><div class="plot" id="chart-fusion"></div><figcaption>All models share the visual backbone and training protocol. Raster fusion adds projected radar features to the decoder. Grid feature fusion queries the same grid at each pixel but updates features instead of the belief.</figcaption></figure>
+    <figure class="chart"><h3>What happens when the ranges are shuffled</h3><p class="sub">Change in validation MAE at 80 m. Radar locations stay fixed.</p><div class="legend" data-legend="shuffle"></div><div class="plot" id="chart-shuffle"></div><figcaption>A larger change means that the model relies more on where each range was measured.</figcaption></figure>
+  </div>
+</section>
+
+<section class="wrap" id="stress">
+  <h2>Throw away 90% of the radar. Still ahead.</h2>
+  <p class="lede">With one return in ten, VeroDepth is more accurate than SemoDepth with the full scan, on all three datasets. Put 5&nbsp;m of noise on every range instead, and it is still more accurate than SemoDepth on clean radar.</p>
+  <div class="controls"><div class="legend" data-legend="robust"></div><div class="seg" id="rob-sets" role="group" aria-label="Radar degradation"><button type="button" data-r="retained" aria-pressed="true">Fewer returns</button><button type="button" data-r="noise" aria-pressed="false">Range noise</button></div></div>
+  <div class="charts three" id="chart-robust"></div>
+  <p class="note">Validation MAE at 80 m.</p>
+</section>
+
+<section class="wrap" id="results">
+  <h2>Nine settings. Nine wins.</h2>
+  <p class="lede">Lowest MAE of all compared methods on nuScenes, <span class="nb">ZJU-4DRadarCam</span> and <span class="nb">View-of-Delft</span>, at 50, 70 and 80&nbsp;m. Both VeroDepth and VeroDepth-Lite have lower MAE than every baseline in all nine, and VeroDepth also has the lowest RMSE at every range on nuScenes and <span class="nb">ZJU-4DRadarCam</span>.</p>
+  <div class="controls"><div class="seg" id="tbl-sets" role="group" aria-label="Dataset"><button type="button" data-t="nuscenes" aria-pressed="true">nuScenes</button><button type="button" data-t="zju" aria-pressed="false"><span class="nb">ZJU-4DRadarCam</span></button><button type="button" data-t="vod" aria-pressed="false"><span class="nb">View-of-Delft</span></button></div>
+    <div class="seg" id="race-cap" role="group" aria-label="Range"><button type="button" data-c="0" aria-pressed="false">50 m</button><button type="button" data-c="1" aria-pressed="false">70 m</button><button type="button" data-c="2" aria-pressed="true">80 m</button></div></div>
+  <div class="race" id="race" role="img" aria-label="Mean absolute error of every method; the table below has the values"></div>
+  <div class="tbl" data-table="nuscenes"><table><caption>nuScenes validation, 5,869 frames</caption><thead><tr><th rowspan="2" scope="col">Method</th><th rowspan="2" scope="col">Venue</th><th colspan="2" scope="colgroup">0–50 m</th><th colspan="2" scope="colgroup">0–70 m</th><th colspan="2" scope="colgroup">0–80 m</th></tr><tr><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col">MAE</th><th scope="col">RMSE</th></tr></thead><tbody>
+<tr><th scope="row">Singh et al.†</th><td>CVPR 2023</td><td>1734.9</td><td>3658.2</td><td>2104.8</td><td>4630.2</td><td>2211.5</td><td>4940.8</td></tr>
+<tr><th scope="row">Li et al.†</th><td>ECCV 2024</td><td>1703.5</td><td>3678.3</td><td>2127.6</td><td>4743.4</td><td>2264.6</td><td>5129.1</td></tr>
+<tr><th scope="row">GET-UP</th><td>WACV 2025</td><td>1241.0</td><td>2857.0</td><td>1541.0</td><td>3657.0</td><td>1632.0</td><td>3932.0</td></tr>
+<tr><th scope="row">CaFNet + R2MC</th><td>Appl. Opt. 2025</td><td>1518.0</td><td>3366.0</td><td>1895.0</td><td>4339.0</td><td>2013.0</td><td>4689.0</td></tr>
+<tr><th scope="row">TacoDepth</th><td>CVPR 2025</td><td>1423.6</td><td>3275.8</td><td>1712.6</td><td>3960.5</td><td>1833.4</td><td>4150.2</td></tr>
+<tr><th scope="row">JustDepth†</th><td>RA-L 2026</td><td>1352.9</td><td>3321.1</td><td>1700.3</td><td>4345.4</td><td>1800.6</td><td>4665.5</td></tr>
+<tr><th scope="row">SemoDepth†</th><td>NeurIPS 2026</td><td>937.3</td><td>2787.6</td><td>1198.7</td><td>3634.1</td><td>1284.6</td><td>3950.6</td></tr>
+<tr class=ours><th scope="row">VeroDepth-Lite</th><td>Ours</td><td><u>646.4</u></td><td><u>2160.0</u></td><td><u>814.1</u></td><td><u>2822.3</u></td><td><u>876.2</u></td><td><u>3116.8</u></td></tr>
+<tr class=ours><th scope="row">VeroDepth</th><td>Ours</td><td><b>633.8</b></td><td><b>2152.0</b></td><td><b>799.6</b></td><td><b>2797.2</b></td><td><b>862.5</b></td><td><b>3091.4</b></td></tr></tbody></table></div>
+  <div class="tbl" data-table="zju"><table><caption><span class="nb">ZJU-4DRadarCam</span> test, 4,097 frames</caption><thead><tr><th rowspan="2" scope="col">Method</th><th rowspan="2" scope="col">Venue</th><th colspan="2" scope="colgroup">0–50 m</th><th colspan="2" scope="colgroup">0–70 m</th><th colspan="2" scope="colgroup">0–80 m</th></tr><tr><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col">MAE</th><th scope="col">RMSE</th></tr></thead><tbody>
+<tr><th scope="row">Singh et al.</th><td>CVPR 2023</td><td>1785.4</td><td>3704.6</td><td>1932.7</td><td>4137.1</td><td>1979.5</td><td>4309.3</td></tr>
+<tr><th scope="row">Li et al.§</th><td>ECCV 2024</td><td>1424.4</td><td>3267.5</td><td>1520.0</td><td>3593.4</td><td>1548.4</td><td>3708.1</td></tr>
+<tr><th scope="row">GET-UP§</th><td>WACV 2025</td><td>1483.9</td><td>3220.5</td><td>1651.5</td><td>3711.7</td><td>1699.7</td><td>3882.6</td></tr>
+<tr><th scope="row">FusionNet + R2MC</th><td>Appl. Opt. 2025</td><td>1274.0</td><td>3036.0</td><td>1369.0</td><td>3347.0</td><td>1397.0</td><td>3461.0</td></tr>
+<tr><th scope="row">TacoDepth</th><td>CVPR 2025</td><td>1120.1</td><td>2686.7</td><td>1181.8</td><td>2906.3</td><td>1201.1</td><td>2990.7</td></tr>
+<tr><th scope="row">JustDepth†</th><td>RA-L 2026</td><td>1095.5</td><td>2822.3</td><td>1174.2</td><td>3167.1</td><td>1198.5</td><td>3285.4</td></tr>
+<tr><th scope="row">SemoDepth†</th><td>NeurIPS 2026</td><td>1029.2</td><td>2631.6</td><td>1111.7</td><td>2946.9</td><td>1137.2</td><td>3053.0</td></tr>
+<tr class=ours><th scope="row">VeroDepth-Lite</th><td>Ours</td><td><b>931.0</b></td><td><u>2544.3</u></td><td><b>999.9</b></td><td><u>2834.4</u></td><td><b>1020.2</b></td><td><u>2932.4</u></td></tr>
+<tr class=ours><th scope="row">VeroDepth</th><td>Ours</td><td><u>937.9</u></td><td><b>2524.2</b></td><td><u>1005.9</u></td><td><b>2811.2</b></td><td><u>1026.2</u></td><td><b>2908.9</b></td></tr></tbody></table></div>
+  <div class="tbl" data-table="vod"><table><caption><span class="nb">View-of-Delft</span> test, 2,247 frames</caption><thead><tr><th rowspan="2" scope="col">Method</th><th rowspan="2" scope="col">Venue</th><th colspan="2" scope="colgroup">0–50 m</th><th colspan="2" scope="colgroup">0–70 m</th><th colspan="2" scope="colgroup">0–80 m</th></tr><tr><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col">MAE</th><th scope="col">RMSE</th><th scope="col">MAE</th><th scope="col">RMSE</th></tr></thead><tbody>
+<tr><th scope="row">Singh et al.§</th><td>CVPR 2023</td><td>2944.8</td><td>6113.2</td><td>3428.9</td><td>7331.9</td><td>3597.0</td><td>7809.2</td></tr>
+<tr><th scope="row">Li et al.§</th><td>ECCV 2024</td><td>2909.9</td><td>5746.4</td><td>3408.3</td><td>6914.7</td><td>3584.0</td><td>7375.2</td></tr>
+<tr><th scope="row">GET-UP§</th><td>WACV 2025</td><td>2330.0</td><td><b>4565.0</b></td><td>2758.0</td><td><b>5678.0</b></td><td>2917.3</td><td><b>6145.1</b></td></tr>
+<tr><th scope="row">FusionNet + R2MC</th><td>Appl. Opt. 2025</td><td>2216.0</td><td>4958.0</td><td>2546.0</td><td><u>5896.0</u></td><td>2680.0</td><td>6322.0</td></tr>
+<tr><th scope="row">JustDepth‡</th><td>RA-L 2026</td><td>2276.5</td><td>4928.1</td><td>2687.7</td><td>6120.4</td><td>2825.3</td><td>6544.5</td></tr>
+<tr><th scope="row">SemoDepth‡</th><td>NeurIPS 2026</td><td>2242.2</td><td>4937.4</td><td>2602.0</td><td>5994.2</td><td>2741.4</td><td>6435.4</td></tr>
+<tr class=ours><th scope="row">VeroDepth-Lite</th><td>Ours</td><td><u>2090.0</u></td><td><u>4816.8</u></td><td><u>2458.6</u></td><td>5926.3</td><td><u>2581.0</u></td><td>6322.1</td></tr>
+<tr class=ours><th scope="row">VeroDepth</th><td>Ours</td><td><b>2087.4</b></td><td>4820.2</td><td><b>2448.0</b></td><td>5916.4</td><td><b>2568.8</b></td><td><u>6306.2</u></td></tr></tbody></table></div>
+  <p class="note">Errors in millimeters. Bold is best, underlined is second. No method takes monocular depth predictions as input. † Released checkpoints evaluated on the same frames and reference. ‡ Retrained on <span class="nb">View-of-Delft</span> with single-scan LiDAR supervision. § Results reported by <a href="https://arxiv.org/abs/2503.17182">POLAR</a>. Unmarked external rows are published results under their original protocols; Singh et al. on <span class="nb">ZJU-4DRadarCam</span> is as reported by TacoDepth. R2MC uses a monocular depth model to supervise training. TacoDepth has no <span class="nb">View-of-Delft</span> results.</p>
+
+  <div class="block"><h3 class="big">SemoDepth’s speed. 32% less error. 62% less memory.</h3><p class="lede">That is VeroDepth-Lite on nuScenes: 22.7&nbsp;ms per frame against 22.5&nbsp;ms, and 666&nbsp;MiB against 1,743. On the other two datasets it is also faster.</p><div class="legend" data-legend="latency"></div><div class="charts three" id="chart-latency"></div><p class="note">MAE at 80 m and BF16 forward latency on one RTX 4090, batch size 1. Lower left is better.</p></div>
+</section>
+
+<section class="wrap" id="video">
+  <h2>Watch the full video.</h2>
+  <div class="yt" id="yt"><iframe src="https://www.youtube-nocookie.com/embed/L6flT6wKrFw?rel=0" title="VeroDepth demo video" loading="lazy" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  <p class="note">VeroDepth-Lite. At the latency reported in the paper, it runs at 89 FPS on <span class="nb">ZJU-4DRadarCam</span> and 52 FPS on <span class="nb">View-of-Delft</span>. The <span class="nb">View-of-Delft</span> clips are test segments; the <span class="nb">ZJU-4DRadarCam</span> recordings include training frames.</p>
+</section>
+
+<section class="wrap" id="bibtex">
+  <h2>Cite</h2>
+  <div class="bib"><button type="button" id="copy">Copy</button><pre><code id="bib">@article{ren2026verodepth,
+  title   = {VeroDepth: From Feature Fusion to Multi-Scale Belief
+             Verification for Radar--Camera Depth Estimation},
+  author  = {Ren, Yanzhang and Ohtsuki, Tomoaki},
+  journal = {arXiv preprint arXiv:2612.45033},
+  year    = {2026},
+  url     = {https://arxiv.org/abs/2612.45033}
+}</code></pre></div>
+</section>
+
+<section class="wrap" id="acknowledgments">
+  <h2>Acknowledgments and data</h2>
+  <div>
+    <p>This work was supported by JST SPRING, Japan Grant Number JPMJSP2123. We thank the dataset providers and the authors of <a href="https://doi.org/10.1109/LRA.2026.3655274">JustDepth</a>, <a href="https://arxiv.org/abs/2605.11840">SemoDepth</a>, <a href="https://openaccess.thecvf.com/content/CVPR2023/papers/Singh_Depth_Estimation_From_Camera_Image_and_mmWave_Radar_Point_Cloud_CVPR_2023_paper.pdf">RadarNet</a> and <a href="https://arxiv.org/abs/2312.00844">Sparse Beats Dense</a> for sharing their data and code.</p>
+    <p><b>This research used the <span class="nb">View-of-Delft</span> (VOD) Dataset:</b> A. Palffy et al., “Multi-class road user detection with 3+1D radar in the <span class="nb">View-of-Delft</span> dataset”, <a href="https://doi.org/10.1109/LRA.2022.3147324">IEEE Robotics and Automation Letters, 7(2), 2022</a>.</p>
+    <p>The frames on this page come from <a href="https://www.nuscenes.org/nuscenes">nuScenes</a> (Caesar et al., CVPR 2020; CC BY-NC-SA 4.0, non-commercial use) and <a href="https://github.com/MMOCKING/RadarCam-Depth"><span class="nb">ZJU-4DRadarCam</span></a> (Li et al., ICRA 2024). Provider terms apply.</p>
+    <p>We blurred faces and license plates in the images and the 3D clip on this page. All predictions were computed from the original images.</p>
+  </div>
+</section>
+</main>
+<div id="tip" role="status" hidden></div>
+</body>
+</html>
